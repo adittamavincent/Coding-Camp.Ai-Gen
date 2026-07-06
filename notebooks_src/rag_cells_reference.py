@@ -1,5 +1,3 @@
-"""Reference snippets for RAG notebook cells."""
-
 PDF_VALIDATION_CELL = """
 from src.rag_loader import validate_pdf_directory
 

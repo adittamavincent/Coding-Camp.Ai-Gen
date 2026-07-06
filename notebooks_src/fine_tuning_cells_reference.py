@@ -1,5 +1,3 @@
-"""Reference snippets for fine-tuning notebook cells."""
-
 INSTALL_CELL = """
 !pip install -q -U pip
 !pip install -q -r requirements.txt

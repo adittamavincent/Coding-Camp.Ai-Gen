@@ -1,9 +1,2 @@
 TODO_USER_INPUT
-
-Taruh 4 PDF UU di folder `data/rag_pdfs/`.
-
-Contoh:
-- uu_ketenagakerjaan.pdf
-- uu_cipta_kerja.pdf
-- pp_pengupahan.pdf
-- peraturan_lembur.pdf
+4 PDF `.pdf`
