@@ -47,8 +47,8 @@ def main() -> int:
         link_text = link_path.read_text(encoding="utf-8").strip()
         if not link_text:
             print("[WARN] link_huggingface.txt masih kosong.")
-        elif "TODO_USER_INPUT" in link_text:
-            print("[WARN] link_huggingface.txt masih placeholder.")
+        elif not link_text.startswith("https://huggingface.co/"):
+            print("[WARN] link_huggingface.txt belum valid.")
         else:
             print("[OK] link_huggingface.txt terisi.")
 

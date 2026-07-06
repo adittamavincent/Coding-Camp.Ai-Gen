@@ -1,2 +1,1 @@
-TODO_USER_INPUT
-4 PDF `.pdf`
+4 PDF .pdf

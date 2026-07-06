@@ -24,10 +24,21 @@ Jawaban:
 """
 
 
+def normalize_hf_repo_ref(value: str) -> str:
+    cleaned = value.strip().strip("`").strip().strip("'").strip('"')
+    cleaned = cleaned.removeprefix("https://huggingface.co/")
+    cleaned = cleaned.removeprefix("http://huggingface.co/")
+    cleaned = cleaned.strip("/")
+    if not cleaned:
+        raise ValueError("Repo Hugging Face belum valid.")
+    return cleaned
+
+
 def load_generation_model(repo_or_model_name: str):
-    tokenizer = AutoTokenizer.from_pretrained(repo_or_model_name)
+    model_ref = normalize_hf_repo_ref(repo_or_model_name)
+    tokenizer = AutoTokenizer.from_pretrained(model_ref)
     model = AutoModelForCausalLM.from_pretrained(
-        repo_or_model_name,
+        model_ref,
         torch_dtype="auto",
         device_map="auto",
     )
@@ -36,11 +47,11 @@ def load_generation_model(repo_or_model_name: str):
 
 def read_model_repo_from_file(file_path: str | Path) -> str:
     value = Path(file_path).read_text(encoding="utf-8").strip()
-    if "TODO_USER_INPUT" in value:
+    if not value:
         raise ValueError(
-            "link_huggingface.txt masih placeholder. Isi dengan repo publik hasil fine-tuning."
+            "link_huggingface.txt belum valid."
         )
-    return value.split()[-1]
+    return normalize_hf_repo_ref(value)
 
 
 def build_rag_prompt(question: str, context_docs: list[Any]) -> str:

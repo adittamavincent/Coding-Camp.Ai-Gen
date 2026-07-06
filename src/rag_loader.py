@@ -9,7 +9,7 @@ def validate_pdf_directory(pdf_dir: str | Path) -> list[Path]:
     directory = Path(pdf_dir)
     if not directory.exists():
         raise FileNotFoundError(
-            f"Folder PDF tidak ditemukan: {directory}. Cari placeholder TODO_USER_INPUT."
+            f"Folder PDF tidak ditemukan: {directory}."
         )
 
     pdf_paths = sorted(directory.glob("*.pdf"))

@@ -8,9 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST_DIR = ROOT / "dist"
 SOURCE_NOTEBOOKS = {
-    "Fine-tuning_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb": "Fine-tuning_submission_{folder_name}.ipynb",
-    "RAG_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb": "RAG_submission_{folder_name}.ipynb",
-    "GRPO_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb": "GRPO_submission_{folder_name}.ipynb",
+    "Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb": "Fine-tuning_submission_{folder_name}.ipynb",
+    "RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb": "RAG_submission_{folder_name}.ipynb",
+    "GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb": "GRPO_submission_{folder_name}.ipynb",
 }
 COPY_FILES = [
     ".env.example",
@@ -37,6 +37,8 @@ EXCLUDED_NAMES = {
     "outputs",
     "models",
     "checkpoints",
+    "faiss_index",
+    "parent_lookup.json",
     ".cache",
 }
 
@@ -104,10 +106,10 @@ def copy_submission_tree(stage_dir: Path, folder_name: str) -> None:
 def rewrite_readme(readme_path: Path, folder_name: str) -> None:
     content = readme_path.read_text(encoding="utf-8")
     replacements = {
-        "PGABL_TODO_USER_INPUT_Nama-siswa/": f"{folder_name}/",
-        "Fine-tuning_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb": f"Fine-tuning_submission_{folder_name}.ipynb",
-        "RAG_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb": f"RAG_submission_{folder_name}.ipynb",
-        "GRPO_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb": f"GRPO_submission_{folder_name}.ipynb",
+        "PGABL_Vincent_Nuridzati_Adittama/": f"{folder_name}/",
+        "Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb": f"Fine-tuning_submission_{folder_name}.ipynb",
+        "RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb": f"RAG_submission_{folder_name}.ipynb",
+        "GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb": f"GRPO_submission_{folder_name}.ipynb",
     }
     for old, new in replacements.items():
         content = content.replace(old, new)

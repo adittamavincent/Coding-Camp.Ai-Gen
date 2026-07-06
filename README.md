@@ -2,9 +2,9 @@
 
 ## Files
 
-- `Fine-tuning_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb`
-- `RAG_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb`
-- `GRPO_submission_PGABL_TODO_USER_INPUT_Nama-siswa.ipynb`
+- `Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb`
+- `RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb`
+- `GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb`
 - `src/`
 - `scripts/`
 - `data/`
@@ -22,9 +22,9 @@
 
 ```bash
 python3 scripts/validate_submission.py
-python3 scripts/package_submission.py --student-name "Nama-siswa"
+python3 scripts/package_submission.py --student-name "Vincent_Nuridzati_Adittama"
 ```
 
 Output:
-- `dist/PGABL_Nama-siswa/`
-- `dist/PGABL_Nama-siswa.zip`
+- `dist/PGABL_Vincent_Nuridzati_Adittama/`
+- `dist/PGABL_Vincent_Nuridzati_Adittama.zip`

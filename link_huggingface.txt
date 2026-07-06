@@ -1,1 +1,1 @@
-TODO_USER_INPUT: https://huggingface.co/TODO_USER_INPUT/pgabl-legal-chatbot-ft
+https://huggingface.co/adittamavincent/pgabl-legal-rag-assistant

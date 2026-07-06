@@ -45,7 +45,7 @@ def load_config(project_root: str | Path | None = None) -> AppConfig:
         wandb_api_key=_empty_to_none(os.getenv("WANDB_API_KEY")),
         hf_model_repo=os.getenv(
             "HF_MODEL_REPO",
-            "TODO_USER_INPUT/pgabl-legal-chatbot-ft",
+            "adittamavincent/pgabl-legal-rag-assistant",
         ),
         model_name=os.getenv(
             "MODEL_NAME",
@@ -62,18 +62,17 @@ def load_config(project_root: str | Path | None = None) -> AppConfig:
 
 
 def require_hf_token(config: AppConfig) -> str:
-    if not config.hf_token or config.hf_token == "TODO_USER_INPUT":
+    if not config.hf_token:
         raise ValueError(
-            "HF_TOKEN belum diisi. Gunakan secret Colab atau file .env lokal. "
-            "Cari placeholder TODO_USER_INPUT."
+            "HF_TOKEN belum diisi. Gunakan secret Colab atau environment variable."
         )
     return config.hf_token
 
 
 def require_hf_repo(config: AppConfig) -> str:
-    if "TODO_USER_INPUT" in config.hf_model_repo:
+    if not config.hf_model_repo:
         raise ValueError(
-            "HF_MODEL_REPO masih placeholder. Ganti dengan repo publik Hugging Face Anda."
+            "HF_MODEL_REPO belum diisi."
         )
     return config.hf_model_repo
 
