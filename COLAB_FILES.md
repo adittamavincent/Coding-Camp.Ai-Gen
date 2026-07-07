@@ -1,10 +1,17 @@
 # Colab File Structure
 
-Each notebook expects this repository structure at runtime.
+Each notebook has a dedicated Drive folder. Build the folders with:
+
+```bash
+python3 scripts/build_colab_drive_folders.py
+```
+
+Upload the generated folders from `colab_drive_folders/` to Google Drive.
 
 ## Fine-tuning
 
 ```text
+PGABL_Fine_tuning_Vincent_Nuridzati_Adittama/
 Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
 requirements.txt
 link_huggingface.txt
@@ -19,6 +26,7 @@ src/
 ## RAG
 
 ```text
+PGABL_RAG_Vincent_Nuridzati_Adittama/
 RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
 requirements.txt
 link_huggingface.txt
@@ -43,6 +51,7 @@ src/
 ## GRPO
 
 ```text
+PGABL_GRPO_Vincent_Nuridzati_Adittama/
 GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
 requirements.txt
 link_huggingface.txt
@@ -54,4 +63,4 @@ src/
   utils.py
 ```
 
-When a notebook is opened directly from GitHub in Colab and the files above are not present, the setup cell clones the repository into `/content/Coding-Camp.Ai-Gen`.
+Each notebook setup cell mounts Drive, finds its matching folder, and points all paths to that folder. If the Drive folder is not found, the setup cell falls back to cloning `/content/Coding-Camp.Ai-Gen`.

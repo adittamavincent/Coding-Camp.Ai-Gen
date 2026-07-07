@@ -20,7 +20,25 @@
 
 ## Colab
 
-Colab sessions are isolated. Opening a single `.ipynb` from GitHub does not automatically place the full repository beside the notebook. Each notebook setup cell checks its required files and clones this repository into `/content/Coding-Camp.Ai-Gen` when the files are missing.
+Colab sessions are isolated. The project provides dedicated Drive folders so each notebook can run with only the files it needs.
+
+Build the Drive folders:
+
+```bash
+python3 scripts/build_colab_drive_folders.py
+```
+
+Upload the folders from `colab_drive_folders/` to Google Drive:
+
+```text
+PGABL_Fine_tuning_Vincent_Nuridzati_Adittama/
+PGABL_RAG_Vincent_Nuridzati_Adittama/
+PGABL_GRPO_Vincent_Nuridzati_Adittama/
+```
+
+Open the notebook from its matching Drive folder. The setup cell mounts Drive, finds the matching folder, validates the local files, and points all paths to that folder.
+
+The full repository flow also works:
 
 ```python
 !git clone https://github.com/adittamavincent/Coding-Camp.Ai-Gen.git
@@ -38,6 +56,7 @@ Run order:
 ### Fine-tuning
 
 ```text
+PGABL_Fine_tuning_Vincent_Nuridzati_Adittama/
 Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
 requirements.txt
 link_huggingface.txt
@@ -52,6 +71,7 @@ src/
 ### RAG
 
 ```text
+PGABL_RAG_Vincent_Nuridzati_Adittama/
 RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
 requirements.txt
 link_huggingface.txt
@@ -76,6 +96,7 @@ src/
 ### GRPO
 
 ```text
+PGABL_GRPO_Vincent_Nuridzati_Adittama/
 GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
 requirements.txt
 link_huggingface.txt
