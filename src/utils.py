@@ -35,7 +35,9 @@ def get_device_info() -> dict[str, Any]:
         info["cuda_device_count"] = torch.cuda.device_count()
         if torch.cuda.is_available():
             info["cuda_name"] = torch.cuda.get_device_name(0)
-            info["bf16_supported"] = torch.cuda.is_bf16_supported()
+            major, minor = torch.cuda.get_device_capability(0)
+            info["cuda_capability"] = f"{major}.{minor}"
+            info["bf16_supported"] = major >= 8 and torch.cuda.is_bf16_supported()
     except Exception as exc:
         info["torch_error"] = str(exc)
     return info
