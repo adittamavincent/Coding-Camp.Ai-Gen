@@ -2,13 +2,13 @@
 .env.local
 .env.*
 !.env.example
+.venv/
 wandb/
 outputs/
 models/
 checkpoints/
 data/processed/*
 !data/processed/.gitkeep
-data/rag_pdfs/*.pdf
 __pycache__/
 .ipynb_checkpoints/
 *.pyc
@@ -18,4 +18,5 @@ __pycache__/
 .DS_Store
 scratch/
 dist/
+colab_ready/
 *.zip
