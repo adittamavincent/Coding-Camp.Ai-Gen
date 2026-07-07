@@ -45,12 +45,12 @@ EXCLUDED_NAMES = {
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Buat folder submission final dan ZIP bersih tanpa .git atau scratch."
+        description="Build submission folder and ZIP archive."
     )
     parser.add_argument(
         "--student-name",
         required=True,
-        help="Nama siswa final. Contoh: Adi-Tama atau Adi_Tama.",
+        help="Student name for the PGABL folder.",
     )
     return parser.parse_args()
 
@@ -149,8 +149,6 @@ def main() -> int:
     print("Package submission selesai.")
     print(f"Folder staging : {stage_dir}")
     print(f"File zip       : {zip_path}")
-    print("Isi ZIP tidak menyertakan .git, scratch, .env, outputs, models, checkpoints, atau cache.")
-    print("Sebelum kirim, pastikan output notebook, link Hugging Face, dan 4 PDF sudah final.")
     return 0
 
 

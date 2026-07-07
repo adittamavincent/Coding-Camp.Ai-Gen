@@ -64,7 +64,7 @@ def load_config(project_root: str | Path | None = None) -> AppConfig:
 def require_hf_token(config: AppConfig) -> str:
     if not config.hf_token:
         raise ValueError(
-            "HF_TOKEN belum diisi. Gunakan secret Colab atau environment variable."
+            "HF_TOKEN belum diisi."
         )
     return config.hf_token
 

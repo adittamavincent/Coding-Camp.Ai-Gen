@@ -40,7 +40,7 @@ def main() -> int:
     if len(pdfs) >= 4:
         print(f"[OK] Jumlah PDF: {len(pdfs)}")
     else:
-        print(f"[WARN] Jumlah PDF baru {len(pdfs)}. Butuh minimal 4 file.")
+        print(f"[WARN] Jumlah PDF: {len(pdfs)}")
 
     link_path = project_root / "link_huggingface.txt"
     if link_path.exists():
@@ -56,14 +56,11 @@ def main() -> int:
     if todo_path.exists():
         todo_text = todo_path.read_text(encoding="utf-8")
         print("[OK] TODO.md terbaca.")
-        if "BLOCKED" in todo_text:
-            print("[INFO] Masih ada item BLOCKED. Cek resource eksternal.")
-
     env_path = project_root / ".env"
     print(f"[{'WARN' if env_path.exists() else 'OK'}] File .env {'ada' if env_path.exists() else 'tidak ada di repo'}")
 
     if missing:
-        print("\nValidasi gagal. File wajib hilang:")
+        print("\nValidasi gagal. File hilang:")
         for item in missing:
             print(f"- {item}")
         return 1
