@@ -21,8 +21,8 @@
 ## Colab
 
 ```python
-!git clone https://github.com/adittamavincent/pgabl-legal-rag-chatbot.git
-%cd pgabl-legal-rag-chatbot
+!git clone https://github.com/adittamavincent/Coding-Camp.Ai-Gen.git
+%cd Coding-Camp.Ai-Gen
 ```
 
 Run order:
