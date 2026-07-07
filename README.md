@@ -28,12 +28,14 @@ Build the Drive folders:
 python3 scripts/build_colab_drive_folders.py
 ```
 
-Upload the folders from `colab_drive_folders/` to Google Drive:
+Upload the folders from `colab_drive_folders/` to Google Drive under `MyDrive/Colab Notebooks/`:
 
 ```text
-PGABL_Fine_tuning_Vincent_Nuridzati_Adittama/
-PGABL_RAG_Vincent_Nuridzati_Adittama/
-PGABL_GRPO_Vincent_Nuridzati_Adittama/
+MyDrive/
+  Colab Notebooks/
+    PGABL_Fine_tuning_Vincent_Nuridzati_Adittama/
+    PGABL_RAG_Vincent_Nuridzati_Adittama/
+    PGABL_GRPO_Vincent_Nuridzati_Adittama/
 ```
 
 Open the notebook from its matching Drive folder. The setup cell mounts Drive, finds the matching folder, validates the local files, and points all paths to that folder.

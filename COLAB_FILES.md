@@ -6,7 +6,7 @@ Each notebook has a dedicated Drive folder. Build the folders with:
 python3 scripts/build_colab_drive_folders.py
 ```
 
-Upload the generated folders from `colab_drive_folders/` to Google Drive.
+Upload the generated folders from `colab_drive_folders/` to `MyDrive/Colab Notebooks/`.
 
 ## Fine-tuning
 
@@ -63,4 +63,11 @@ src/
   utils.py
 ```
 
-Each notebook setup cell mounts Drive, finds its matching folder, and points all paths to that folder. If the Drive folder is not found, the setup cell falls back to cloning `/content/Coding-Camp.Ai-Gen`.
+Each notebook setup cell mounts Drive and checks only these direct locations:
+
+```text
+MyDrive/Colab Notebooks/<folder-name>
+MyDrive/<folder-name>
+```
+
+If the Drive folder is not found, the setup cell falls back to cloning `/content/Coding-Camp.Ai-Gen`.
