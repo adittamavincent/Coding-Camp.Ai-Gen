@@ -18,6 +18,4 @@ __pycache__/
 .DS_Store
 scratch/
 dist/
-colab_ready/
-colab_drive_folders/
 *.zip

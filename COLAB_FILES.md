@@ -1,73 +1,36 @@
-# Colab File Structure
+# Submission
 
-Each notebook has a dedicated Drive folder. Build the folders with:
+Each notebook is **fully self-contained** — all helper code is inlined.
+No Google Drive folder, no `src/` imports required.
+
+## Build
 
 ```bash
-python3 scripts/build_colab_drive_folders.py
+python3 scripts/build_submission.py
 ```
 
-Upload the generated folders from `colab_drive_folders/` to `MyDrive/Colab Notebooks/`.
+This writes:
 
-## Fine-tuning
+| Output | Purpose |
+|---|---|
+| `Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb` | Upload directly to Colab |
+| `GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb` | Upload directly to Colab |
+| `RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb` | Upload directly to Colab |
+| `PGABL_Vincent_Nuridzati_Adittama.zip` | Submit as-is (flat structure) |
 
-```text
-PGABL_Fine_tuning_Vincent_Nuridzati_Adittama/
-Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
-requirements.txt
-link_huggingface.txt
-.env.example
-src/
-  config.py
-  dataset_formatting.py
-  trainer_compat.py
-  utils.py
+## Zip structure
+
+```
+PGABL_Vincent_Nuridzati_Adittama.zip
+├── Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
+├── GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
+├── RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
+├── link_huggingface.txt
+└── requirements.txt
 ```
 
-## RAG
+## In Colab
 
-```text
-PGABL_RAG_Vincent_Nuridzati_Adittama/
-RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
-requirements.txt
-link_huggingface.txt
-.env.example
-data/
-  rag_pdfs/
-    PP Nomor 35 Tahun 2021.pdf
-    PP Nomor 5 Tahun 2021.pdf
-    PP Nomor 51 Tahun 2023.pdf
-    UU Nomor 6 Tahun 2023.pdf
-  processed/
-    .gitkeep
-src/
-  config.py
-  rag_generator.py
-  rag_interface.py
-  rag_loader.py
-  rag_retriever.py
-  utils.py
-```
-
-## GRPO
-
-```text
-PGABL_GRPO_Vincent_Nuridzati_Adittama/
-GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
-requirements.txt
-link_huggingface.txt
-.env.example
-src/
-  config.py
-  dataset_formatting.py
-  rag_generator.py
-  utils.py
-```
-
-Each notebook setup cell mounts Drive and checks only these direct locations:
-
-```text
-MyDrive/Colab Notebooks/<folder-name>
-MyDrive/<folder-name>
-```
-
-If the Drive folder is not found, the setup cell falls back to cloning `/content/Coding-Camp.Ai-Gen`.
+1. Open the notebook → **Runtime → Run all**
+2. Add secrets via the 🔑 panel: `HF_TOKEN`, `WANDB_API_KEY`, `HF_MODEL_REPO`
+3. For the RAG notebook: upload your 4 PDF files via the 📁 Files panel to `/content/rag_pdfs/`

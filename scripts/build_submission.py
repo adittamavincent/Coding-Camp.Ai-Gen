@@ -1,20 +1,22 @@
 """
 scripts/build_submission.py
 ===========================
-Generates a self-contained submission zip:
+Builds self-contained submission notebooks and packages them as a zip.
 
-  PGABL_Vincent_Nuridzati_Adittama.zip
-  ├── Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
-  ├── GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
-  ├── RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
-  ├── link_huggingface.txt
-  └── requirements.txt
+Output
+------
+  <root>/*.ipynb                          – standalone notebooks (upload directly to Colab)
+  PGABL_Vincent_Nuridzati_Adittama.zip   – submission zip with flat structure:
+      Fine-tuning_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
+      GRPO_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
+      RAG_submission_PGABL_Vincent_Nuridzati_Adittama.ipynb
+      link_huggingface.txt
+      requirements.txt
 
-Each notebook is made fully self-contained:
-  - All src/ helper code is inlined as a dedicated "Helper functions" cell.
-  - The Google Drive mount / git-clone setup cell is replaced with a
-    lightweight Colab-secrets cell (no Drive dependency at all).
-  - pip install -q suppression flags are REMOVED so logs are visible.
+Each notebook is fully self-contained:
+  - All src/ helper code is inlined — no Drive mount, no git clone, no src/ imports.
+  - Colab secrets panel (🔑) replaces .env / Drive for credentials.
+  - pip install logs are visible (no -q suppression).
 """
 from __future__ import annotations
 
@@ -1340,7 +1342,7 @@ def _notebook(cells: list[dict]) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Main: build notebooks + zip + colab folders
+# Main
 # ---------------------------------------------------------------------------
 
 def main() -> int:
@@ -1358,15 +1360,14 @@ def main() -> int:
         (rag_name,  rag_nb),
     ]
 
-    # 1. Write standalone .ipynb files at project root
-    #    (required so build_colab_drive_folders.py can copy them)
-    print("Writing notebooks to project root...")
+    # Write .ipynb files to project root (upload directly to Colab or include in zip)
+    print("Writing notebooks...")
     for name, nb in notebooks:
         dest = ROOT / name
         dest.write_text(json.dumps(nb, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"  {dest}")
 
-    # 2. Build submission zip
+    # Build submission zip
     OUT_ZIP.unlink(missing_ok=True)
     with zipfile.ZipFile(OUT_ZIP, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, nb in notebooks:
@@ -1374,22 +1375,11 @@ def main() -> int:
         zf.write(ROOT / "link_huggingface.txt", "link_huggingface.txt")
         zf.write(ROOT / "requirements.txt",     "requirements.txt")
 
-    print(f"\nCreated zip: {OUT_ZIP}")
-    print("Contents:")
+    print(f"\nCreated: {OUT_ZIP}")
     with zipfile.ZipFile(OUT_ZIP) as zf:
         for name in zf.namelist():
             info = zf.getinfo(name)
             print(f"  {name:70s}  {info.file_size:>8,} bytes")
-
-    # 3. Regenerate colab_drive_folders/
-    print("\nRebuilding colab_drive_folders/...")
-    import subprocess, sys
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "build_colab_drive_folders.py")],
-        cwd=str(ROOT),
-    )
-    if result.returncode != 0:
-        print("[warn] build_colab_drive_folders.py exited with non-zero status")
 
     return 0
 
