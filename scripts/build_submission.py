@@ -21,7 +21,6 @@ Each notebook is fully self-contained:
 from __future__ import annotations
 
 import json
-import textwrap
 import zipfile
 from pathlib import Path
 
@@ -160,9 +159,13 @@ if IN_COLAB:
 
 def _secrets_cell_ft() -> dict:
     return _code_cell("""\
+import gc
+import inspect
 import os
 import sys
 
+import numpy as np
+import pandas as pd
 import torch
 
 # ── Load secrets from Colab (add them via the 🔑 Secrets panel) ──────────
@@ -187,7 +190,10 @@ assert HF_TOKEN, "Set HF_TOKEN in Colab Secrets (🔑 panel)"
 assert torch.cuda.is_available(), "CUDA GPU is required."
 
 import wandb
+from datasets import load_dataset
 from huggingface_hub import login
+from transformers import AutoTokenizer, TrainingArguments
+from trl import SFTTrainer
 from unsloth import FastLanguageModel
 
 login(token=HF_TOKEN)
@@ -205,8 +211,11 @@ print("MODEL_NAME:", MODEL_NAME)
 
 def _secrets_cell_grpo() -> dict:
     return _code_cell("""\
+import inspect
 import os
+import re
 import sys
+from pathlib import Path
 
 import torch
 
@@ -228,7 +237,9 @@ assert HF_TOKEN, "Set HF_TOKEN in Colab Secrets (🔑 panel)"
 assert torch.cuda.is_available(), "CUDA GPU is required."
 
 import wandb
+from datasets import load_dataset
 from huggingface_hub import login
+from trl import GRPOConfig, GRPOTrainer
 from unsloth import FastLanguageModel
 
 login(token=HF_TOKEN)
@@ -248,6 +259,7 @@ def _secrets_cell_rag() -> dict:
     return _code_cell("""\
 import os
 import sys
+from pathlib import Path
 
 import torch
 
@@ -263,8 +275,7 @@ if "google.colab" in sys.modules:
 HF_TOKEN      = os.environ.get("HF_TOKEN", "")
 HF_MODEL_REPO = os.environ.get("HF_MODEL_REPO", "adittamavincent/pgabl-legal-rag-assistant")
 HF_GRPO_REPO  = os.environ.get("HF_GRPO_REPO",  f"{HF_MODEL_REPO}-grpo")
-# Use GRPO model if available, otherwise fine-tuned base
-MODEL_REPO = HF_GRPO_REPO or HF_MODEL_REPO
+MODEL_REPO    = HF_GRPO_REPO or HF_MODEL_REPO
 
 # RAG config
 SYSTEM_PROMPT        = "Kamu adalah asisten AI berbahasa Indonesia."
@@ -283,6 +294,7 @@ REPETITION_PENALTY   = 1.1
 assert HF_TOKEN, "Set HF_TOKEN in Colab Secrets (🔑 panel)"
 
 from huggingface_hub import login
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 login(token=HF_TOKEN)
 
 print("MODEL_REPO:", MODEL_REPO)
@@ -345,28 +357,6 @@ def build_finetuning_notebook() -> dict:
         INLINE_TRAINER_COMPAT,
     ])
 
-    setup_src = textwrap.dedent("""\
-        import inspect
-        import json
-        import os
-        import platform
-        import random
-        import sys
-        from dataclasses import dataclass
-        from pathlib import Path
-        from typing import Any
-
-        import numpy as np
-        import pandas as pd
-        import torch
-        import wandb
-        from datasets import load_dataset
-        from dotenv import load_dotenv
-        from huggingface_hub import login
-        from transformers import AutoTokenizer, TrainingArguments
-        from trl import SFTTrainer
-        from unsloth import FastLanguageModel
-    """)
 
     # ── cell: dataset preview ──────────────────────────────────────────────
     dataset_cell = _code_cell("""\
@@ -690,7 +680,6 @@ _ = selected_trainer.model.generate(
     cells = [
         _md_cell(f"# Fine-tuning Submission PGABL\n\nNama: `{STUDENT_NAME}`"),
         INSTALL_CELL_FT,
-        _md_cell("## Helper Functions\n\nAll helper utilities are inlined below — no external files needed."),
         _code_cell("from __future__ import annotations\n" + helpers_src),
         _md_cell("## Setup & Credentials\n\nAdd `HF_TOKEN`, `WANDB_API_KEY`, `HF_MODEL_REPO` in the Colab **Secrets** panel (🔑)."),
         _secrets_cell_ft(),
@@ -737,7 +726,6 @@ def build_grpo_notebook() -> dict:
     cells = [
         _md_cell(f"# GRPO Submission PGABL\n\nNama: `{STUDENT_NAME}`"),
         INSTALL_CELL_GRPO,
-        _md_cell("## Helper Functions"),
         _code_cell("from __future__ import annotations\n\n" + helpers_src),
         _md_cell("## Setup & Credentials\n\nAdd `HF_TOKEN`, `WANDB_API_KEY`, `HF_MODEL_REPO`, `HF_GRPO_REPO` in the Colab **Secrets** panel (🔑)."),
         _secrets_cell_grpo(),
@@ -778,8 +766,6 @@ print("Loaded fine-tuned model for GRPO:", MODEL_REPO)
 """),
         _md_cell("## Dataset"),
         _code_cell("""\
-from datasets import load_dataset
-
 dataset = load_dataset("Ichsan2895/alpaca-gpt4-indonesian", split="train")
 mini_dataset = dataset.select(range(min(1000, len(dataset))))
 
@@ -930,8 +916,6 @@ print("language_reward_func:", language_reward_func([sample_output]))
 """),
         _md_cell("## GRPO Training"),
         _code_cell("""\
-import inspect
-from trl import GRPOConfig, GRPOTrainer
 
 
 def cuda_supports_bf16() -> bool:
@@ -1048,7 +1032,6 @@ def build_rag_notebook() -> dict:
     cells = [
         _md_cell(f"# RAG Submission PGABL\n\nNama: `{STUDENT_NAME}`"),
         INSTALL_CELL_RAG,
-        _md_cell("## Helper Functions"),
         _code_cell("from __future__ import annotations\n\n" + helpers_src),
         _md_cell("## Setup & Credentials\n\nAdd `HF_TOKEN`, `HF_MODEL_REPO` (and optionally `HF_GRPO_REPO`) in the Colab **Secrets** panel (🔑)."),
         _secrets_cell_rag(),
@@ -1102,8 +1085,6 @@ print("Ensemble weights:", SEMANTIC_WEIGHT, BM25_WEIGHT)
 """),
         _md_cell("## Load Generation Model"),
         _code_cell("""\
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 
 def load_causal_lm(repo_id: str):
