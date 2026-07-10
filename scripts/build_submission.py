@@ -457,13 +457,31 @@ def build_training_args(output_dir: str, learning_rate: float, gradient_accumula
         max_grad_norm=safe_max_grad_norm(),
     )
 
-    params = inspect.signature(TrainingArguments.__init__).parameters
+    try:
+        from trl import SFTConfig
+        has_sft_config = True
+    except ImportError:
+        has_sft_config = False
+
+    ArgsClass = SFTConfig if has_sft_config else TrainingArguments
+
+    params = inspect.signature(ArgsClass.__init__).parameters
     if "evaluation_strategy" in params:
         kwargs["evaluation_strategy"] = "steps"
     elif "eval_strategy" in params:
         kwargs["eval_strategy"] = "steps"
 
-    args = TrainingArguments(**kwargs)
+    if has_sft_config:
+        if "dataset_text_field" in params:
+            kwargs["dataset_text_field"] = "text"
+        if "max_seq_length" in params:
+            kwargs["max_seq_length"] = max_seq_length
+        if "dataset_num_proc" in params:
+            kwargs["dataset_num_proc"] = 2
+        if "packing" in params:
+            kwargs["packing"] = False
+
+    args = ArgsClass(**kwargs)
     if torch.cuda.is_available() and not cuda_supports_bf16():
         args.bf16 = False
         args.fp16 = True
@@ -525,13 +543,17 @@ def build_trainer(model, tokenizer, training_args):
         args=training_args,
         train_dataset=train_dataset,
         eval_dataset=eval_dataset,
-        dataset_text_field="text",
-        max_seq_length=max_seq_length,
-        dataset_num_proc=2,
-        packing=False,
     )
 
     params = inspect.signature(SFTTrainer.__init__).parameters
+    
+    # Backwards compatibility for TRL < 0.12
+    if "dataset_text_field" in params:
+        trainer_kwargs["dataset_text_field"] = "text"
+        trainer_kwargs["max_seq_length"] = max_seq_length
+        trainer_kwargs["dataset_num_proc"] = 2
+        trainer_kwargs["packing"] = False
+
     if "processing_class" in params:
         trainer_kwargs["processing_class"] = tokenizer
     elif "tokenizer" in params:
