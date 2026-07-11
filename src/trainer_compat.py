@@ -83,9 +83,12 @@ def patch_model_for_fp16(model: Any) -> Any:
     # 1. Trainable LoRA adapters
     converted = 0
     for param in model.parameters():
-        if param.requires_grad and param.dtype == torch.bfloat16:
-            param.data = param.data.to(torch.float16)
-            converted += 1
+        if param.requires_grad:
+            if param.dtype == torch.bfloat16:
+                param.data = param.data.to(torch.float16)
+                converted += 1
+            # Force any incoming BF16 gradients to FP16 to prevent GradScaler crash
+            param.register_hook(lambda grad: grad.to(torch.float16) if grad is not None and grad.dtype == torch.bfloat16 else grad)
     if converted:
         print(f"[patch_model_for_fp16] Converted {converted} trainable BF16 params → FP16.")
 
