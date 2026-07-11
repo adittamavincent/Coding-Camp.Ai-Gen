@@ -472,14 +472,10 @@ def build_training_args(output_dir: str, learning_rate: float, gradient_accumula
         kwargs["eval_strategy"] = "steps"
 
     if has_sft_config:
-        if "dataset_text_field" in params:
-            kwargs["dataset_text_field"] = "text"
-        if "max_seq_length" in params:
-            kwargs["max_seq_length"] = max_seq_length
-        if "dataset_num_proc" in params:
-            kwargs["dataset_num_proc"] = 2
-        if "packing" in params:
-            kwargs["packing"] = False
+        kwargs["dataset_text_field"] = "text"
+        kwargs["max_seq_length"] = max_seq_length
+        kwargs["dataset_num_proc"] = 2
+        kwargs["packing"] = False
 
     args = ArgsClass(**kwargs)
     if torch.cuda.is_available() and not cuda_supports_bf16():

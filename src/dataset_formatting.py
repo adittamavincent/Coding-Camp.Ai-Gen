@@ -68,7 +68,6 @@ def format_row_to_text(
     return {
         **row,
         **normalized,
-        "messages": messages,
         "text": text,
     }
 
