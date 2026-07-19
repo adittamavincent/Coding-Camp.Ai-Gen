@@ -433,6 +433,10 @@ print(eval_dataset)
     builders_cell = _code_cell("""\
 def build_training_args(output_dir: str, learning_rate: float, gradient_accumulation_steps: int, run_name: str):
     use_bf16 = cuda_supports_bf16()
+    # On pre-Ampere GPUs (for example Tesla T4), keep the model in float16
+    # but disable Trainer AMP so GradScaler never touches BF16 gradients
+    # created by some 4-bit kernels.
+    use_trainer_amp = use_bf16
     kwargs = dict(
         output_dir=output_dir,
         per_device_train_batch_size=2,
@@ -449,7 +453,7 @@ def build_training_args(output_dir: str, learning_rate: float, gradient_accumula
         seed=3407,
         report_to="wandb" if WANDB_API_KEY else "none",
         run_name=run_name,
-        fp16=not use_bf16,
+        fp16=use_trainer_amp and not use_bf16,
         bf16=use_bf16,
         load_best_model_at_end=False,
         # Disable grad-clip on non-BF16 GPUs (T4 etc.) to avoid
@@ -481,7 +485,7 @@ def build_training_args(output_dir: str, learning_rate: float, gradient_accumula
     args = ArgsClass(**kwargs)
     if torch.cuda.is_available() and not cuda_supports_bf16():
         args.bf16 = False
-        args.fp16 = True
+        args.fp16 = False
     print("Mixed precision:", {"fp16": args.fp16, "bf16": args.bf16})
     print("max_grad_norm:", args.max_grad_norm)
     assert args.max_steps >= 800
