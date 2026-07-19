@@ -525,20 +525,14 @@ def build_model_and_tokenizer(lora_r: int, lora_alpha: int):
 
 
 def sanitize_training_args_for_sft(training_args):
-    unsupported_keys = {"push_to_hub_token"}
-    original_to_dict = training_args.to_dict
-
-    def cleaned_to_dict():
-        data = original_to_dict()
-        for key in unsupported_keys:
-            data.pop(key, None)
-        data["max_length"] = None
-        data["max_seq_length"] = None
-        if "padding_free" in data:
-            data["padding_free"] = False
-        return data
-
-    training_args.to_dict = cleaned_to_dict
+    # Keep the args instance pickle-safe for checkpoint saving.
+    # A previous local-function monkey patch on ``to_dict`` fixed trainer
+    # init, but later crashed during ``torch.save`` because local callables
+    # cannot be pickled.
+    training_args.max_length = None
+    training_args.max_seq_length = None
+    if hasattr(training_args, "padding_free"):
+        training_args.padding_free = False
     return training_args
 
 
