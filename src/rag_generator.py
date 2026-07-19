@@ -78,7 +78,12 @@ def generate_answer(
         )
 
     prompt = build_rag_prompt(question, context_docs)
-    encoded = tokenizer(prompt, return_tensors="pt").to(model.device)
+    messages = [{"role": "user", "content": prompt}]
+    if hasattr(tokenizer, "apply_chat_template"):
+        chat_prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    else:
+        chat_prompt = f"<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
+    encoded = tokenizer(chat_prompt, return_tensors="pt").to(model.device)
     with torch.inference_mode():
         output = model.generate(
             **encoded,
@@ -90,7 +95,10 @@ def generate_answer(
             pad_token_id=tokenizer.eos_token_id,
         )
     generated = tokenizer.decode(output[0], skip_special_tokens=True)
-    answer = generated[len(prompt) :].strip() if generated.startswith(prompt) else generated.strip()
+    if "assistant\n" in generated:
+        answer = generated.split("assistant\n")[-1].strip()
+    else:
+        answer = generated[len(chat_prompt) :].strip() if generated.startswith(chat_prompt) else generated.strip()
     if not answer:
         answer = (
             "Berdasarkan dokumen yang tersedia, saya belum menemukan dasar yang cukup "

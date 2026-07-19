@@ -763,6 +763,7 @@ max_seq_length = 2048
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=MODEL_REPO,
     max_seq_length=max_seq_length,
+    dtype=torch.bfloat16 if (torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8 and torch.cuda.is_bf16_supported()) else (torch.float16 if torch.cuda.is_available() else None),
     load_in_4bit=True,
 )
 
@@ -964,6 +965,9 @@ if "fp16" in params:
 if "bf16" in params:
     grpo_config_kwargs["bf16"] = use_bf16
 
+if "max_grad_norm" in params and not use_bf16:
+    grpo_config_kwargs["max_grad_norm"] = 0.0
+
 training_args = GRPOConfig(**grpo_config_kwargs)
 
 trainer = GRPOTrainer(
@@ -1109,7 +1113,11 @@ def load_causal_lm(repo_id: str):
     tokenizer = AutoTokenizer.from_pretrained(repo_id, token=HF_TOKEN, trust_remote_code=True)
 
     if torch.cuda.is_available():
-        quantization_config = BitsAndBytesConfig(load_in_4bit=True)
+        compute_dtype = torch.bfloat16 if (torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8 and torch.cuda.is_bf16_supported()) else torch.float16
+        quantization_config = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_compute_dtype=compute_dtype
+        )
         model = AutoModelForCausalLM.from_pretrained(
             repo_id,
             token=HF_TOKEN,
@@ -1152,6 +1160,8 @@ def generate_text(prompt: str, max_new_tokens: int = 512) -> str:
         )
 
     decoded = tokenizer.decode(output[0], skip_special_tokens=True)
+    if "assistant\n" in decoded:
+        return decoded.split("assistant\n")[-1].strip()
     return decoded[len(prompt):].strip() if decoded.startswith(prompt) else decoded.strip()
 
 
