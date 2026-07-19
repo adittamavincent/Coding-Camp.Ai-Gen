@@ -481,6 +481,7 @@ def build_training_args(output_dir: str, learning_rate: float, gradient_accumula
         kwargs["max_length"] = None
         kwargs["dataset_num_proc"] = 2
         kwargs["packing"] = False
+        kwargs["padding_free"] = False
 
     args = ArgsClass(**kwargs)
     if torch.cuda.is_available() and not cuda_supports_bf16():
@@ -531,6 +532,10 @@ def sanitize_training_args_for_sft(training_args):
         data = original_to_dict()
         for key in unsupported_keys:
             data.pop(key, None)
+        data["max_length"] = None
+        data["max_seq_length"] = None
+        if "padding_free" in data:
+            data["padding_free"] = False
         return data
 
     training_args.to_dict = cleaned_to_dict
@@ -541,6 +546,8 @@ def build_trainer(model, tokenizer, training_args):
     training_args = sanitize_training_args_for_sft(training_args)
     training_args.max_length = None
     training_args.max_seq_length = None
+    if hasattr(training_args, "padding_free"):
+        training_args.padding_free = False
     
     trainer_kwargs = dict(
         model=model,
@@ -559,6 +566,8 @@ def build_trainer(model, tokenizer, training_args):
             trainer_kwargs["max_length"] = None
         trainer_kwargs["dataset_num_proc"] = 2
         trainer_kwargs["packing"] = False
+        if "padding_free" in params:
+            trainer_kwargs["padding_free"] = False
 
     if "processing_class" in params:
         trainer_kwargs["processing_class"] = tokenizer

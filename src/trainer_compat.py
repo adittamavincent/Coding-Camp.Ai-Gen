@@ -34,6 +34,8 @@ def build_sft_trainer(
         trainer_kwargs["dataset_num_proc"] = 2
     if "packing" in params:
         trainer_kwargs["packing"] = False
+    if "padding_free" in params:
+        trainer_kwargs["padding_free"] = False
     if "processing_class" in params:
         trainer_kwargs["processing_class"] = tokenizer
     elif "tokenizer" in params:
