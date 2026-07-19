@@ -27,7 +27,7 @@ def build_sft_trainer(
     if "dataset_text_field" in params:
         trainer_kwargs["dataset_text_field"] = "text"
     if "max_seq_length" in params:
-        trainer_kwargs["max_seq_length"] = max_seq_length
+        trainer_kwargs["max_seq_length"] = None
     if "dataset_num_proc" in params:
         trainer_kwargs["dataset_num_proc"] = 2
     if "packing" in params:

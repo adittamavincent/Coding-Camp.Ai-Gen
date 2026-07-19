@@ -473,7 +473,7 @@ def build_training_args(output_dir: str, learning_rate: float, gradient_accumula
 
     if has_sft_config:
         kwargs["dataset_text_field"] = "text"
-        kwargs["max_seq_length"] = max_seq_length
+        kwargs["max_seq_length"] = None
         kwargs["dataset_num_proc"] = 2
         kwargs["packing"] = False
 
@@ -546,7 +546,7 @@ def build_trainer(model, tokenizer, training_args):
     # Backwards compatibility for TRL < 0.12
     if "dataset_text_field" in params:
         trainer_kwargs["dataset_text_field"] = "text"
-        trainer_kwargs["max_seq_length"] = max_seq_length
+        trainer_kwargs["max_seq_length"] = None
         trainer_kwargs["dataset_num_proc"] = 2
         trainer_kwargs["packing"] = False
 
