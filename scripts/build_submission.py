@@ -535,10 +535,8 @@ def sanitize_training_args_for_sft(training_args):
 
 def build_trainer(model, tokenizer, training_args):
     training_args = sanitize_training_args_for_sft(training_args)
-    if hasattr(training_args, "max_length"):
-        training_args.max_length = None
-    if hasattr(training_args, "max_seq_length"):
-        training_args.max_seq_length = None
+    training_args.max_length = None
+    training_args.max_seq_length = None
     
     trainer_kwargs = dict(
         model=model,
