@@ -474,6 +474,7 @@ def build_training_args(output_dir: str, learning_rate: float, gradient_accumula
     if has_sft_config:
         kwargs["dataset_text_field"] = "text"
         kwargs["max_seq_length"] = None
+        kwargs["max_length"] = None
         kwargs["dataset_num_proc"] = 2
         kwargs["packing"] = False
 
@@ -534,6 +535,11 @@ def sanitize_training_args_for_sft(training_args):
 
 def build_trainer(model, tokenizer, training_args):
     training_args = sanitize_training_args_for_sft(training_args)
+    if hasattr(training_args, "max_length"):
+        training_args.max_length = None
+    if hasattr(training_args, "max_seq_length"):
+        training_args.max_seq_length = None
+    
     trainer_kwargs = dict(
         model=model,
         args=training_args,
@@ -547,6 +553,8 @@ def build_trainer(model, tokenizer, training_args):
     if "dataset_text_field" in params:
         trainer_kwargs["dataset_text_field"] = "text"
         trainer_kwargs["max_seq_length"] = None
+        if "max_length" in params:
+            trainer_kwargs["max_length"] = None
         trainer_kwargs["dataset_num_proc"] = 2
         trainer_kwargs["packing"] = False
 
